@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026世界杯智能比分预测中心</title>
+  <style>
+    :root{
+      --bg:#04120d;--panel:#092017;--panel2:#0b2a1e;--line:#226942;--gold:#ffd56b;--gold2:#ffb000;--red:#e33b4b;--text:#f4fff8;--muted:#b4c9bd;--green:#45d07d;--gray:#6f7f75;--blue:#6db5ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 50% 0%,#0e3927 0,#061b12 42%,#020906 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;}
+    .stadium{position:fixed;inset:0;pointer-events:none;opacity:.18;background:linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.08) 8.3%,transparent 9%,transparent 91%,rgba(255,255,255,.08) 91.5%,transparent 92%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 90px);}
+    .wrap{max-width:1280px;margin:0 auto;padding:22px 18px 38px;position:relative}
+    .topbar{text-align:center;border:1px solid rgba(255,213,107,.45);border-radius:20px;padding:18px 18px 20px;background:linear-gradient(180deg,rgba(10,47,31,.92),rgba(4,18,13,.88));box-shadow:0 0 50px rgba(255,213,107,.12)}
+    .title{font-weight:900;letter-spacing:1px;font-size:29px}.subtitle{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.55}.matchrow{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:20px}.teamCard{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.04);border:1px solid rgba(69,208,125,.35);border-radius:18px;padding:14px 18px}.teamCard.right{justify-content:flex-end;text-align:right}.flag{font-size:48px;filter:drop-shadow(0 4px 8px #000)}.teamName{font-size:34px;font-weight:900}.teamEn{font-size:13px;color:var(--muted);letter-spacing:.8px}.vs{font-size:58px;font-weight:950;color:var(--gold);text-shadow:0 0 25px rgba(255,213,107,.55)}
+    .inputPanel{margin-top:14px;display:grid;grid-template-columns:1.2fr 1.2fr .85fr .85fr auto;gap:10px;align-items:stretch}.field{position:relative}.inputPanel input,.inputPanel select,.apiPanel input,.apiPanel select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(69,208,125,.38);background:#06160f;color:var(--text);outline:none;font-size:15px}.inputPanel button,.apiPanel button{border:0;border-radius:12px;padding:0 22px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#191207;cursor:pointer;box-shadow:0 8px 24px rgba(255,176,0,.22)}
+    .suggestions{position:absolute;z-index:50;top:50px;left:0;right:0;background:#06160f;border:1px solid rgba(69,208,125,.45);border-radius:12px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.42);display:none;text-align:left}.suggestions div{padding:10px 12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07)}.suggestions div:last-child{border-bottom:0}.suggestions div:hover{background:#113624}.suggestions b{color:var(--gold)}.matchStatus{grid-column:1/-1;text-align:left;color:var(--muted);font-size:12px;line-height:1.6;padding:2px 4px 0}.matchStatus .ok{color:var(--green)}.matchStatus .warn{color:var(--gold)}.matchStatus .bad{color:var(--red)}
+    .apiPanel{margin-top:12px;border:1px solid rgba(109,181,255,.28);border-radius:15px;background:rgba(7,23,22,.78);padding:12px;text-align:left}.apiHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.apiHead b{color:var(--blue)}.apiGrid{display:grid;grid-template-columns:.95fr .8fr 1.4fr .55fr .55fr auto;gap:8px;margin-top:10px;align-items:center}.check{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}.apiStatus{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}.apiStatus .good{color:var(--green)}.apiStatus .warn{color:var(--gold)}.apiStatus .err{color:var(--red)}
+    .grid{display:grid;grid-template-columns:1.05fr 1fr 1.35fr;gap:14px;margin-top:16px}.card{background:linear-gradient(180deg,rgba(9,32,23,.94),rgba(3,16,11,.94));border:1px solid rgba(69,208,125,.38);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.22)}.card h3{margin:0;padding:13px 16px;background:rgba(255,255,255,.05);font-size:17px;text-align:center;border-bottom:1px solid rgba(69,208,125,.22)}.cardBody{padding:16px}.scoreItem{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09)}.scoreItem:last-child{border-bottom:0}.medal{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe082,#d49300);color:#382000;font-weight:900}.scoreText{font-size:22px;font-weight:900}.prob{color:var(--red);font-weight:800}.donutBox{display:flex;align-items:center;gap:18px;justify-content:center}.donut{width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--gold) 0 53%, var(--gray) 53% 78%, var(--red) 78% 100%);display:flex;align-items:center;justify-content:center;position:relative}.donut::after{content:"🏆";display:flex;align-items:center;justify-content:center;font-size:46px;width:86px;height:86px;border-radius:50%;background:#082018;border:1px solid rgba(255,213,107,.5)}.legend{display:grid;gap:10px;text-align:left}.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}.metric{display:grid;grid-template-columns:1.15fr .8fr .15fr .8fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}.metric:last-child{border-bottom:0}.metric .label{color:#e5fff0}.metric .a,.metric .b{font-weight:850;text-align:center}.metric .middle{color:var(--gold);text-align:center}.wide{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.player{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:center}.avatar{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#143c2a,#05100b);display:flex;align-items:center;justify-content:center;font-size:34px;border:1px solid rgba(255,213,107,.35)}.bullets{margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.65;font-size:14px}.script{display:grid;gap:12px}.phase{border-left:4px solid var(--gold);background:rgba(255,255,255,.035);padding:10px 12px;border-radius:10px}.phase b{color:var(--gold)}.resultBar{display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;margin-top:16px;border:1px solid rgba(255,213,107,.42);border-radius:16px;background:rgba(6,25,16,.92);padding:14px 18px}.finalScore{font-size:34px;font-weight:950}.finalScore .home{color:var(--gold)}.finalScore .away{color:var(--red)}.pill{border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.04);font-weight:700}.note{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.6}.confidence{height:10px;background:#10271c;border-radius:20px;overflow:hidden;margin-top:7px}.confidence i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:20px}.small{font-size:12px;color:var(--muted);line-height:1.5}.lineupGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lineupTeam{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;background:rgba(255,255,255,.035)}.lineupTeam h4{margin:0 0 8px;color:var(--gold)}.lineupTeam ol{margin:8px 0 0;padding-left:22px;color:var(--muted);line-height:1.6}.tag{display:inline-block;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px 8px;margin:2px;font-size:12px;color:var(--muted)}.liveGood{color:var(--green)}.liveWarn{color:var(--gold)}.liveErr{color:var(--red)}
+    @media(max-width:1080px){.grid,.wide,.inputPanel,.matchrow,.resultBar,.apiGrid,.lineupGrid{grid-template-columns:1fr}.teamCard.right{justify-content:flex-start;text-align:left}.vs{text-align:center}.donutBox{flex-direction:column}.teamName{font-size:28px}.apiPanel button,.inputPanel button{padding:12px 18px}.matchStatus{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <div class="stadium"></div>
+  <main class="wrap">
+    <section class="topbar">
+      <div class="title">🏆 2026 美加墨世界杯智能比分预测中心</div>
+      <div class="subtitle">输入两支国家队，可用中文、英文、三字母代码或常见简称。系统会模糊匹配球队，并综合 FIFA 排名、阵容身价、世界杯经验、近期状态、球员状态、伤停与首发阵容输出预测。</div>
+      <div class="matchrow">
+        <div class="teamCard"><div class="flag" id="flagA">🇧🇷</div><div><div class="teamName" id="nameA">巴西</div><div class="teamEn" id="enA">BRAZIL</div></div></div>
+        <div class="vs">VS</div>
+        <div class="teamCard right"><div><div class="teamName" id="nameB">摩洛哥</div><div class="teamEn" id="enB">MOROCCO</div></div><div class="flag" id="flagB">🇲🇦</div></div>
+      </div>
+      <div class="inputPanel">
+        <div class="field"><input id="teamA" value="巴西" placeholder="球队A，如：巴西 / Brazil / BRA" autocomplete="off" /><div class="suggestions" id="suggestA"></div></div>
+        <div class="field"><input id="teamB" value="摩洛哥" placeholder="球队B，如：摩洛哥 / Morocco / MAR" autocomplete="off" /><div class="suggestions" id="suggestB"></div></div>
+        <select id="stage"><option>小组赛</option><option>32强淘汰赛</option><option>16强</option><option>四分之一决赛</option><option>半决赛</option><option>决赛</option></select>
+        <select id="lineup"><option value="predicted">预计首发</option><option value="official">官方首发</option><option value="live">自动：实时优先</option></select>
+        <button onclick="predict(true)">开始预测</button>
+        <div class="matchStatus" id="matchStatus"></div>
+      </div>
+
+      <div class="apiPanel">
+        <div class="apiHead">
+          <b>🔄 实时球员状态 / 官方首发接入</b>
+          <label class="check"><input type="checkbox" id="useLive" /> 启用实时数据修正</label>
+        </div>
+        <div class="apiGrid">
+          <select id="apiMode"><option value="proxy">Vercel 后端代理（推荐）</option><option value="direct">浏览器直连 API-FOOTBALL</option></select>
+          <select id="provider"><option value="api-football">API-FOOTBALL / API-Sports</option></select>
+          <input id="apiKey" type="password" placeholder="直连模式填写 x-apisports-key；代理模式不用填写" />
+          <input id="leagueId" value="1" title="API-FOOTBALL World Cup league id" />
+          <input id="season" value="2026" title="Season" />
+          <button onclick="saveAndRefreshLive()">保存并刷新</button>
+        </div>
+        <div class="apiStatus" id="apiStatus">未启用实时数据。你可以先使用内置模型预测；配置 API 后，网站会自动拉取伤停、可用球员和官方首发，并修正球员状态分。</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card"><h3>最可能的 3 个比分预测</h3><div class="cardBody" id="topScores"></div></div>
+      <div class="card"><h3>胜平负概率</h3><div class="cardBody"><div class="donutBox"><div class="donut" id="donut"></div><div class="legend" id="legend"></div></div><div class="small" style="text-align:center;margin-top:10px" id="probNote">基于泊松比分矩阵与球队强度差异计算</div></div></div>
+      <div class="card"><h3>数据参考</h3><div class="cardBody" id="metrics"></div></div>
+    </section>
+
+    <section class="wide">
+      <div class="card"><h3>关键球员与风险点</h3><div class="cardBody" id="players"></div></div>
+      <div class="card"><h3>比赛脚本（预测）</h3><div class="cardBody script" id="script"></div></div>
+    </section>
+
+    <section class="wide">
+      <div class="card"><h3>实时首发 / 预计首发</h3><div class="cardBody" id="lineupPanel"></div></div>
+      <div class="card"><h3>实时伤停与模型修正</h3><div class="cardBody" id="injuryPanel"></div></div>
+    </section>
+
+    <section class="resultBar">
+      <div class="pill">🎯 预测结果</div>
+      <div class="finalScore" id="finalResult"><span class="home">巴西 2</span> - <span class="away">1 摩洛哥</span></div>
+      <div class="pill" id="firstGoal">⚽ 首球：巴西</div>
+      <div class="pill" id="confidenceText">可信度：中高</div>
+    </section>
+    <div class="note">注：预测结果仅供参考，不构成投注或投资建议。正式比赛中，官方首发通常只会在赛前较短时间内发布；若 API 尚未返回首发，本页面会使用预计首发与伤停信息进行修正。</div>
+  </main>
+
+  <script>
+    const detailedTeams = [
+      {zh:"巴西", en:"Brazil", code:"BRA", flag:"🇧🇷", rank:5, value:1110, exp:98, form:80, players:88, attack:1.58, defense:.94, stars:"维尼修斯 / 罗德里戈 / 帕奎塔", tactic:"边路爆破与前场个人能力是主要优势，但需要警惕由攻转守时的身后空间。", aliases:["brasil","巴西队","巴西国家队"]},
+      {zh:"摩洛哥", en:"Morocco", code:"MAR", flag:"🇲🇦", rank:7, value:341, exp:72, form:82, players:78, attack:1.25, defense:.85, stars:"阿什拉夫 / 齐耶赫 / 阿姆拉巴特", tactic:"防守组织和反击质量较高，右路推进与定位球是重要得分来源。", aliases:["morocco","maroc","摩洛哥队"]},
+      {zh:"阿根廷", en:"Argentina", code:"ARG", flag:"🇦🇷", rank:1, value:808, exp:96, form:86, players:87, attack:1.52, defense:.88, stars:"梅西 / 劳塔罗 / 麦卡利斯特", tactic:"节奏控制、前场小范围配合和大赛经验优势突出。", aliases:["argentina","阿根廷队"]},
+      {zh:"法国", en:"France", code:"FRA", flag:"🇫🇷", rank:2, value:1250, exp:93, form:84, players:91, attack:1.68, defense:.9, stars:"姆巴佩 / 格列兹曼 / 琼阿梅尼", tactic:"前场速度、纵深冲击和阵容厚度是核心优势。", aliases:["france","法国队"]},
+      {zh:"西班牙", en:"Spain", code:"ESP", flag:"🇪🇸", rank:3, value:1220, exp:89, form:85, players:90, attack:1.5, defense:.87, stars:"罗德里 / 亚马尔 / 佩德里", tactic:"控球、压迫和肋部渗透是主要优势。", aliases:["spain","espana","españa","西班牙队"]},
+      {zh:"英格兰", en:"England", code:"ENG", flag:"🏴", rank:4, value:1360, exp:88, form:81, players:89, attack:1.55, defense:.98, stars:"贝林厄姆 / 凯恩 / 萨卡", tactic:"中前场控制与定位球强，关键在于攻守转换效率。", aliases:["england","英国","英格兰队"]},
+      {zh:"葡萄牙", en:"Portugal", code:"POR", flag:"🇵🇹", rank:6, value:1010, exp:86, form:82, players:88, attack:1.51, defense:.99, stars:"B费 / 莱奥 / 贝尔纳多·席尔瓦", tactic:"边中结合能力强，阵容技术含量高，禁区前创造力突出。", aliases:["portugal","葡萄牙队"]},
+      {zh:"荷兰", en:"Netherlands", code:"NED", flag:"🇳🇱", rank:8, value:790, exp:89, form:79, players:85, attack:1.4, defense:.92, stars:"范戴克 / 德容 / 加克波", tactic:"三线结构清晰，防线强度高，但破密集防守效率决定上限。", aliases:["netherlands","holland","dutch","尼德兰","荷兰队"]},
+      {zh:"比利时", en:"Belgium", code:"BEL", flag:"🇧🇪", rank:9, value:560, exp:83, form:77, players:82, attack:1.38, defense:1.02, stars:"德布劳内 / 多库 / 卢卡库", tactic:"进攻创造力强，但阵容年龄结构和防线速度是风险。", aliases:["belgium","比利时队"]},
+      {zh:"德国", en:"Germany", code:"GER", flag:"🇩🇪", rank:10, value:774, exp:94, form:78, players:84, attack:1.42, defense:1.03, stars:"穆西亚拉 / 维尔茨 / 基米希", tactic:"中路推进能力强，若高位压迫失衡，后场空间会被利用。", aliases:["germany","deutschland","德国队"]},
+      {zh:"意大利", en:"Italy", code:"ITA", flag:"🇮🇹", rank:11, value:705, exp:91, form:76, players:83, attack:1.25, defense:.9, stars:"巴雷拉 / 多纳鲁马 / 基耶萨", tactic:"防守结构和比赛管理能力较强，但进攻效率波动较大。", aliases:["italy","意大利队"]},
+      {zh:"克罗地亚", en:"Croatia", code:"CRO", flag:"🇭🇷", rank:12, value:335, exp:86, form:78, players:80, attack:1.24, defense:.95, stars:"莫德里奇 / 格瓦迪奥尔 / 科瓦契奇", tactic:"中场控节奏能力强，大赛经验好，但体能与速度是变量。", aliases:["croatia","克罗地亚队"]},
+      {zh:"乌拉圭", en:"Uruguay", code:"URU", flag:"🇺🇾", rank:13, value:520, exp:90, form:82, players:84, attack:1.44, defense:.94, stars:"巴尔韦德 / 努涅斯 / 阿劳霍", tactic:"对抗强、转换快，前场冲击和中场覆盖能力突出。", aliases:["uruguay","乌拉圭队"]},
+      {zh:"哥伦比亚", en:"Colombia", code:"COL", flag:"🇨🇴", rank:14, value:340, exp:75, form:84, players:82, attack:1.39, defense:.96, stars:"路易斯·迪亚斯 / J罗 / 莱尔马", tactic:"边路突破与反击质量好，比赛强度提升时防线集中度很关键。", aliases:["colombia","哥伦比亚队"]},
+      {zh:"美国", en:"United States", code:"USA", flag:"🇺🇸", rank:15, value:350, exp:68, form:79, players:77, attack:1.26, defense:1.02, stars:"普利西奇 / 雷纳 / 麦肯尼", tactic:"主场环境加成明显，依赖边路推进与冲击速度。", aliases:["usa","us","u.s.","united states","america","美国队","美利坚"]},
+      {zh:"墨西哥", en:"Mexico", code:"MEX", flag:"🇲🇽", rank:16, value:230, exp:82, form:76, players:75, attack:1.2, defense:1.0, stars:"希门尼斯 / 洛萨诺 / 阿尔瓦雷斯", tactic:"主场与熟悉环境带来加成，比赛节奏和情绪管理很关键。", aliases:["mexico","méxico","墨西哥队"]},
+      {zh:"日本", en:"Japan", code:"JPN", flag:"🇯🇵", rank:17, value:320, exp:72, form:84, players:78, attack:1.31, defense:.95, stars:"三笘薰 / 久保建英 / 远藤航", tactic:"整体跑动、边路速度和快速转换突出，对强队有反击威胁。", aliases:["japan","日本队"]},
+      {zh:"瑞士", en:"Switzerland", code:"SUI", flag:"🇨🇭", rank:18, value:290, exp:74, form:77, players:77, attack:1.18, defense:.94, stars:"扎卡 / 阿坎吉 / 索默", tactic:"阵型纪律性强，比赛稳定性高，但上限依赖前场效率。", aliases:["switzerland","swiss","瑞士队"]},
+      {zh:"丹麦", en:"Denmark", code:"DEN", flag:"🇩🇰", rank:19, value:420, exp:73, form:78, players:79, attack:1.23, defense:.92, stars:"埃里克森 / 霍伊伦 / 克里斯滕森", tactic:"攻守结构均衡，边后卫和定位球能提供关键增益。", aliases:["denmark","丹麦队"]},
+      {zh:"塞内加尔", en:"Senegal", code:"SEN", flag:"🇸🇳", rank:20, value:280, exp:68, form:79, players:79, attack:1.26, defense:.96, stars:"马内 / 库利巴利 / 盖耶", tactic:"身体对抗、反击速度和防守硬度强，适合杯赛淘汰赛。", aliases:["senegal","塞内加尔队"]},
+      {zh:"伊朗", en:"Iran", code:"IRN", flag:"🇮🇷", rank:21, value:58, exp:67, form:79, players:70, attack:1.12, defense:1.0, stars:"塔雷米 / 阿兹蒙", tactic:"防守韧性和前场支点能力是主要竞争力。", aliases:["iran","伊朗队"]},
+      {zh:"韩国", en:"Korea Republic", code:"KOR", flag:"🇰🇷", rank:22, value:190, exp:78, form:80, players:76, attack:1.25, defense:1.0, stars:"孙兴慜 / 李刚仁 / 金玟哉", tactic:"速度、边路转换与核心球员个人能力是重要武器。", aliases:["south korea","korea","republic of korea","韩国队","南韩"]},
+      {zh:"奥地利", en:"Austria", code:"AUT", flag:"🇦🇹", rank:23, value:330, exp:60, form:81, players:78, attack:1.28, defense:.97, stars:"阿拉巴 / 萨比策 / 莱默尔", tactic:"高压和整体性强，比赛强度高时能制造对手失误。", aliases:["austria","奥地利队"]},
+      {zh:"澳大利亚", en:"Australia", code:"AUS", flag:"🇦🇺", rank:24, value:42, exp:70, form:75, players:68, attack:1.04, defense:1.03, stars:"古德温 / 苏塔尔", tactic:"身体对抗和定位球优势明显，通常偏向稳守反击。", aliases:["australia","澳洲","澳大利亚队"]},
+      {zh:"乌克兰", en:"Ukraine", code:"UKR", flag:"🇺🇦", rank:25, value:305, exp:61, form:77, players:77, attack:1.2, defense:1.0, stars:"穆德里克 / 多夫比克 / 津琴科", tactic:"前场速度和左路推进有威胁，防守连续性影响结果。", aliases:["ukraine","乌克兰队"]},
+      {zh:"塞尔维亚", en:"Serbia", code:"SRB", flag:"🇷🇸", rank:26, value:310, exp:64, form:74, players:78, attack:1.28, defense:1.08, stars:"弗拉霍维奇 / 米林科维奇-萨维奇", tactic:"中锋支点和高空球强，但防线速度和稳定性是风险。", aliases:["serbia","塞尔维亚队"]},
+      {zh:"土耳其", en:"Turkiye", code:"TUR", flag:"🇹🇷", rank:27, value:330, exp:58, form:78, players:79, attack:1.27, defense:1.03, stars:"恰尔汗奥卢 / 居莱尔 / 伊尔迪兹", tactic:"中前场技术细腻，年轻球员创造力强，但比赛波动较大。", aliases:["turkey","türkiye","turkiye","土耳其队"]},
+      {zh:"厄瓜多尔", en:"Ecuador", code:"ECU", flag:"🇪🇨", rank:28, value:250, exp:65, form:78, players:76, attack:1.18, defense:.98, stars:"凯塞多 / 埃斯图皮尼安", tactic:"中场对抗和边路推进较强，适合高强度比赛。", aliases:["ecuador","厄瓜多尔队"]},
+      {zh:"波兰", en:"Poland", code:"POL", flag:"🇵🇱", rank:29, value:220, exp:74, form:73, players:75, attack:1.14, defense:1.03, stars:"莱万多夫斯基 / 泽林斯基", tactic:"锋线终结能力强，但攻防转换速度和中场保护影响稳定性。", aliases:["poland","波兰队"]},
+      {zh:"尼日利亚", en:"Nigeria", code:"NGA", flag:"🇳🇬", rank:30, value:340, exp:72, form:77, players:79, attack:1.32, defense:1.04, stars:"奥斯梅恩 / 卢克曼", tactic:"锋线冲击力强，反击速度快，但防守集中度需保持。", aliases:["nigeria","尼日利亚队"]},
+      {zh:"加拿大", en:"Canada", code:"CAN", flag:"🇨🇦", rank:31, value:190, exp:45, form:76, players:75, attack:1.21, defense:1.06, stars:"阿方索·戴维斯 / 乔纳森·戴维", tactic:"主场加成与边路速度是优势，防线稳定性决定下限。", aliases:["canada","加拿大队"]},
+      {zh:"埃及", en:"Egypt", code:"EGY", flag:"🇪🇬", rank:32, value:170, exp:62, form:76, players:74, attack:1.16, defense:1.0, stars:"萨拉赫 / 特雷泽盖", tactic:"依赖边路与核心球员终结，低比分比赛中竞争力较强。", aliases:["egypt","埃及队"]},
+      {zh:"加纳", en:"Ghana", code:"GHA", flag:"🇬🇭", rank:33, value:215, exp:68, form:72, players:74, attack:1.17, defense:1.08, stars:"库杜斯 / 托马斯", tactic:"中前场身体与速度强，防守稳定性会直接影响结果。", aliases:["ghana","加纳队"]},
+      {zh:"喀麦隆", en:"Cameroon", code:"CMR", flag:"🇨🇲", rank:34, value:185, exp:72, form:73, players:73, attack:1.12, defense:1.07, stars:"奥纳纳 / 安古伊萨", tactic:"对抗能力强，节奏直接，但进攻连续性需要提升。", aliases:["cameroon","喀麦隆队"]},
+      {zh:"突尼斯", en:"Tunisia", code:"TUN", flag:"🇹🇳", rank:35, value:60, exp:68, form:74, players:69, attack:1.02, defense:.98, stars:"斯希里 / 拉伊杜尼", tactic:"防守组织较好，适合低比分消耗战。", aliases:["tunisia","突尼斯队"]},
+      {zh:"阿尔及利亚", en:"Algeria", code:"ALG", flag:"🇩🇿", rank:36, value:210, exp:64, form:75, players:75, attack:1.18, defense:1.02, stars:"马赫雷斯 / 本纳赛尔", tactic:"技术型边路与反击质量较高，但比赛节奏控制需稳定。", aliases:["algeria","阿尔及利亚队"]},
+      {zh:"科特迪瓦", en:"Cote d'Ivoire", code:"CIV", flag:"🇨🇮", rank:37, value:290, exp:62, form:78, players:78, attack:1.22, defense:1.02, stars:"凯西 / 阿迪格拉 / 塞科·福法纳", tactic:"中场身体与推进能力强，杯赛势头可能带来额外加成。", aliases:["ivory coast","cote divoire","côte d'ivoire","象牙海岸","科特迪瓦队"]},
+      {zh:"南非", en:"South Africa", code:"RSA", flag:"🇿🇦", rank:38, value:38, exp:55, form:75, players:67, attack:1.02, defense:1.02, stars:"陶 / 威廉姆斯", tactic:"整体防守与反击速度尚可，对强队通常更依赖低位防守。", aliases:["south africa","南非队"]},
+      {zh:"智利", en:"Chile", code:"CHI", flag:"🇨🇱", rank:39, value:90, exp:72, form:70, players:70, attack:1.05, defense:1.06, stars:"桑切斯 / 普尔加", tactic:"经验仍在，但阵容更新速度影响比赛强度。", aliases:["chile","智利队"]},
+      {zh:"秘鲁", en:"Peru", code:"PER", flag:"🇵🇪", rank:40, value:50, exp:62, form:70, players:68, attack:.98, defense:1.05, stars:"拉帕杜拉 / 卡里略", tactic:"防守韧性较强，但进攻端创造力较依赖个人发挥。", aliases:["peru","秘鲁队"]},
+      {zh:"巴拉圭", en:"Paraguay", code:"PAR", flag:"🇵🇾", rank:41, value:115, exp:66, form:72, players:71, attack:1.03, defense:1.02, stars:"阿尔米隆 / 巴尔布埃纳", tactic:"防守硬度和定位球不错，但进攻效率需要提高。", aliases:["paraguay","巴拉圭队"]},
+      {zh:"沙特阿拉伯", en:"Saudi Arabia", code:"KSA", flag:"🇸🇦", rank:42, value:38, exp:68, form:72, players:67, attack:1.02, defense:1.08, stars:"达瓦萨里 / 坎诺", tactic:"纪律性较好，强队面前通常会采取紧凑防线与快速反击。", aliases:["saudi arabia","saudi","ksa","沙特","沙特队"]},
+      {zh:"卡塔尔", en:"Qatar", code:"QAT", flag:"🇶🇦", rank:43, value:32, exp:48, form:73, players:66, attack:1.0, defense:1.08, stars:"阿菲夫 / 阿里", tactic:"熟悉西亚节奏，反击和定位球有一定威胁。", aliases:["qatar","卡塔尔队"]},
+      {zh:"中国", en:"China PR", code:"CHN", flag:"🇨🇳", rank:88, value:12, exp:35, form:55, players:55, attack:.78, defense:1.22, stars:"武磊 / 蒋光太", tactic:"若面对强队，通常需要低位防守、控制失误并依靠反击。", aliases:["china","china pr","pr china","中国队","国足","中国男足"]},
+      {zh:"印度尼西亚", en:"Indonesia", code:"IDN", flag:"🇮🇩", rank:70, value:35, exp:34, form:68, players:64, attack:.95, defense:1.12, stars:"拉斐尔·斯特鲁伊克 / 阿马特", tactic:"归化球员提升对抗和防守能力，整体仍依赖纪律性和反击。", aliases:["indonesia","印尼","印度尼西亚队"]}
+    ];
+    const extraTeams = [
+      ["挪威","Norway","NOR","🇳🇴"],["瑞典","Sweden","SWE","🇸🇪"],["威尔士","Wales","WAL","🏴"],["苏格兰","Scotland","SCO","🏴"],["爱尔兰","Ireland","IRL","🇮🇪"],["北爱尔兰","Northern Ireland","NIR",""],["捷克","Czechia","CZE","🇨🇿"],["斯洛伐克","Slovakia","SVK","🇸🇰"],["匈牙利","Hungary","HUN","🇭🇺"],["罗马尼亚","Romania","ROU","🇷🇴"],["希腊","Greece","GRE","🇬🇷"],["斯洛文尼亚","Slovenia","SVN","🇸🇮"],["阿尔巴尼亚","Albania","ALB","🇦🇱"],["格鲁吉亚","Georgia","GEO","🇬🇪"],["俄罗斯","Russia","RUS","🇷🇺"],
+      ["乌兹别克斯坦","Uzbekistan","UZB","🇺🇿"],["伊拉克","Iraq","IRQ","🇮🇶"],["约旦","Jordan","JOR","🇯🇴"],["阿联酋","United Arab Emirates","UAE","🇦🇪"],["巴林","Bahrain","BHR","🇧🇭"],["阿曼","Oman","OMA","🇴🇲"],["泰国","Thailand","THA","🇹🇭"],["越南","Vietnam","VIE","🇻🇳"],["马来西亚","Malaysia","MAS","🇲🇾"],["印度","India","IND","🇮🇳"],
+      ["新西兰","New Zealand","NZL","🇳🇿"],["巴拿马","Panama","PAN","🇵🇦"],["哥斯达黎加","Costa Rica","CRC","🇨🇷"],["牙买加","Jamaica","JAM","🇯🇲"],["洪都拉斯","Honduras","HON","🇭🇳"],["危地马拉","Guatemala","GUA","🇬🇹"],["萨尔瓦多","El Salvador","SLV","🇸🇻"],["海地","Haiti","HAI","🇭🇹"],["库拉索","Curacao","CUW","🇨🇼"],
+      ["委内瑞拉","Venezuela","VEN","🇻🇪"],["玻利维亚","Bolivia","BOL","🇧🇴"],
+      ["马里","Mali","MLI","🇲🇱"],["布基纳法索","Burkina Faso","BFA","🇧🇫"],["刚果民主共和国","DR Congo","COD","🇨🇩"],["几内亚","Guinea","GUI","🇬🇳"],["安哥拉","Angola","ANG","🇦🇴"],["佛得角","Cape Verde","CPV","🇨🇻"],["贝宁","Benin","BEN","🇧🇯"],["赤道几内亚","Equatorial Guinea","EQG","🇬🇶"],["赞比亚","Zambia","ZAM","🇿🇲"]
+    ];
+    function defaultMetric(i){ const rank = 44 + i; const value = Math.max(8, 185 - i*2.7); const exp = Math.max(38, 64 - i*.25); const form = Math.max(56, 72 - i*.12); const players = Math.max(57, 70 - i*.08); return {rank,value,exp,form,players,attack:1.04,defense:1.08}; }
+    const teams = detailedTeams.concat(extraTeams.map((x,i)=>({zh:x[0],en:x[1],code:x[2],flag:x[3]||"🏳️",...defaultMetric(i),stars:"核心球员待实时数据更新",tactic:"基础参数为通用国家队模型；接入实时数据后会根据伤停、首发和近期状态修正。",aliases:[x[0]+"队",x[1],x[2]]}))).map(t=>enrichTeam(t));
+    let currentA = null, currentB = null;
+    let liveState = {fixture:null, apiTeams:{}, lineups:{}, injuries:{home:[],away:[]}, loaded:false, message:""};
+
+    function normalize(s){ return String(s||"").toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/国家队|男足|男子足球队|足球队|队/g,'').replace(/&/g,'and').replace(/u\.s\.|u\.s\.a\./g,'usa').replace(/[^a-z0-9\u4e00-\u9fa5]+/g,'').trim(); }
+    function enrichTeam(t){
+      const aliases = new Set([t.zh,t.en,t.code,(t.code||'').toLowerCase(),...(t.aliases||[])]);
+      aliases.add(t.zh+"队"); aliases.add(t.zh+"国家队"); aliases.add(t.en+" national team");
+      return {...t, aliases:[...aliases], normAliases:[...aliases].map(normalize)};
+    }
+    function levenshtein(a,b){ const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let dp=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){let prev=dp[0];dp[0]=i;for(let j=1;j<=n;j++){let tmp=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=tmp;}}return dp[n]; }
+    function scoreMatch(q, team){ const nq=normalize(q); if(!nq) return 0; let best=0; for(const a of team.normAliases){ if(a===nq) best=Math.max(best,1); else if(a.startsWith(nq)||nq.startsWith(a)) best=Math.max(best,.92); else if(a.includes(nq)||nq.includes(a)) best=Math.max(best,.82); else { const d=levenshtein(nq,a), maxLen=Math.max(nq.length,a.length); best=Math.max(best,1-d/maxLen); } } return best; }
+    function getMatches(q, limit=8){ return teams.map(t=>({team:t,score:scoreMatch(q,t)})).filter(x=>x.score>.35).sort((a,b)=>b.score-a.score||a.team.rank-b.team.rank).slice(0,limit); }
+    function findTeam(q){ const m=getMatches(q,1)[0]; if(m && m.score>=.55) return {...m.team, matchScore:m.score, isCustom:false}; const name=String(q||'未知球队').trim()||'未知球队'; return enrichTeam({zh:name,en:name,code:"CUS",flag:"🏳️",rank:80,value:50,exp:45,form:60,players:60,attack:.95,defense:1.12,stars:"未匹配到标准球队",tactic:"未匹配到标准国家队，系统使用中性参数。建议从下拉候选中选择标准名称。",aliases:[name]}); }
+    function showSuggestions(input, box){ const q=input.value; const rows=getMatches(q,10); if(!q || rows.length===0){ box.style.display='none'; return; } box.innerHTML=rows.map(r=>`<div data-name="${r.team.zh}">${r.team.flag} <b>${r.team.zh}</b> · ${r.team.en} · ${r.team.code} <span class="small">匹配度 ${Math.round(r.score*100)}%</span></div>`).join(''); box.style.display='block'; box.querySelectorAll('div').forEach(el=>el.onclick=()=>{input.value=el.dataset.name; box.style.display='none'; updateMatchStatus(); predict(false);}); }
+    function updateMatchStatus(){ const a=getMatches(teamA.value,3), b=getMatches(teamB.value,3); const fmt=(side, arr, raw)=>{ if(!raw.trim()) return `<span class="warn">${side}：请输入球队名称</span>`; if(!arr.length) return `<span class="bad">${side}：未找到标准球队，将使用中性参数</span>`; const cls=arr[0].score>=.8?'ok':arr[0].score>=.55?'warn':'bad'; const alts=arr.map(x=>`${x.team.zh}(${Math.round(x.score*100)}%)`).join('、'); return `<span class="${cls}">${side}：${alts}</span>`;}; matchStatus.innerHTML = fmt('球队A',a,teamA.value)+'<br>'+fmt('球队B',b,teamB.value); }
+
+    function poisson(lambda,k){let p=Math.exp(-lambda);for(let i=1;i<=k;i++)p*=lambda/i;return p;}
+    function strength(t){const rankScore=(211-Math.min(210,t.rank))/210*100;const valueScore=Math.log((t.value||30)+50)/Math.log(1600+50)*100;return .24*rankScore+.18*valueScore+.14*t.exp+.22*t.form+.18*t.players+.04*(100-(t.defense*50));}
+    function liveAdjustment(t, side){
+      if(!liveState.loaded) return {attack:0,defense:0,form:0,players:0,confidence:0,notes:[]};
+      const injuries = liveState.injuries[side] || [];
+      const lineup = liveState.lineups[side];
+      let adj={attack:0,defense:0,form:0,players:0,confidence:0,notes:[]};
+      if(injuries.length){ const p=Math.min(9, injuries.length*1.5); adj.players-=p; adj.form-=Math.min(5, injuries.length*.8); adj.attack-=Math.min(.09, injuries.length*.015); adj.notes.push(`${t.zh}伤停${injuries.length}人，球员状态分下调${p.toFixed(1)}`); }
+      if(lineup && lineup.startXI && lineup.startXI.length>=10){ adj.players+=2.5; adj.form+=1; adj.confidence+=10; adj.notes.push(`${t.zh}已有官方首发，阵容不确定性下降`); }
+      return adj;
+    }
+    function getScenario(A,B){
+      const adjA=liveAdjustment(A,'home'), adjB=liveAdjustment(B,'away');
+      const AA={...A, form:Math.max(30,A.form+adjA.form), players:Math.max(30,A.players+adjA.players), attack:Math.max(.3,A.attack+adjA.attack), defense:A.defense+adjA.defense};
+      const BB={...B, form:Math.max(30,B.form+adjB.form), players:Math.max(30,B.players+adjB.players), attack:Math.max(.3,B.attack+adjB.attack), defense:B.defense+adjB.defense};
+      return {AA,BB,adjA,adjB};
+    }
+    function predict(tryLive=false){
+      const A=findTeam(document.getElementById('teamA').value); const B=findTeam(document.getElementById('teamB').value); currentA=A; currentB=B; updateHeader(A,B); updateMatchStatus();
+      const {AA,BB,adjA,adjB}=getScenario(A,B); const sA=strength(AA), sB=strength(BB), diff=(sA-sB)/100;
+      let lA=Math.max(.18, AA.attack*1.05 - BB.defense*.25 + diff*.85); let lB=Math.max(.18, BB.attack*1.05 - AA.defense*.25 - diff*.85);
+      if(document.getElementById('lineup').value==='official' && (!liveState.lineups.home || !liveState.lineups.away)){ lA*=.98; lB*=.98; }
+      let scores=[], pA=0,pB=0,pD=0; for(let i=0;i<=6;i++){for(let j=0;j<=6;j++){let p=poisson(lA,i)*poisson(lB,j);if(i>j)pA+=p;else if(i<j)pB+=p;else pD+=p;scores.push({i,j,p});}}
+      scores.sort((x,y)=>y.p-x.p); const norm=pA+pB+pD; pA/=norm;pB/=norm;pD/=norm;
+      renderScores(scores,A,B); renderProb(pA,pD,pB,A,B); renderMetrics(A,B,AA,BB,adjA,adjB); renderPlayers(A,B); renderScript(A,B,lA,lB,pA,pB,pD); renderLivePanels(A,B);
+      document.getElementById('finalResult').innerHTML=`<span class="home">${A.zh} ${scores[0].i}</span> - <span class="away">${scores[0].j} ${B.zh}</span>`;
+      document.getElementById('firstGoal').innerText=`⚽ 首球：${pA>=pB?A.zh:B.zh}`;
+      const baseConf = Math.abs(pA-pB)>.22?78:Math.abs(pA-pB)>.1?68:58; const liveConf=(adjA.confidence||0)+(adjB.confidence||0); const conf=Math.min(92,baseConf+liveConf);
+      document.getElementById('confidenceText').innerText=`可信度：${conf>=78?'较高':conf>=66?'中高':'中等'}`;
+      probNote.innerText = liveState.loaded ? '已结合实时伤停/首发对泊松比分矩阵进行修正' : '基于内置球队参数、泊松比分矩阵与球队强度差异计算';
+      if(tryLive && useLive.checked) refreshLiveData(false);
+    }
+    function updateHeader(A,B){nameA.innerText=A.zh;enA.innerText=(A.en||'').toUpperCase();flagA.innerText=A.flag;nameB.innerText=B.zh;enB.innerText=(B.en||'').toUpperCase();flagB.innerText=B.flag;}
+    function renderScores(scores,A,B){ const top=scores.slice(0,3); topScores.innerHTML=top.map((s,idx)=>`<div class="scoreItem"><div class="medal">${idx+1}</div><div><div class="scoreText">${A.zh} ${s.i} - ${s.j} ${B.zh}</div><div class="small">综合比分矩阵排序</div></div><div class="prob">${(s.p*100).toFixed(1)}%</div></div>`).join('')+`<div class="small" style="margin-top:10px">其他比分概率合计：${((1-top.reduce((a,b)=>a+b.p,0))*100).toFixed(1)}%</div>`;}
+    function renderProb(pa,pd,pb,A,B){donut.style.background=`conic-gradient(var(--gold) 0 ${pa*100}%, var(--gray) ${pa*100}% ${(pa+pd)*100}%, var(--red) ${(pa+pd)*100}% 100%)`;legend.innerHTML=`<div><span style="background:var(--gold)"></span>${A.zh}胜 <b>${Math.round(pa*100)}%</b></div><div><span style="background:var(--gray)"></span>平局 <b>${Math.round(pd*100)}%</b></div><div><span style="background:var(--red)"></span>${B.zh}胜 <b>${Math.round(pb*100)}%</b></div>`;}
+    function renderMetrics(A,B,AA,BB,adjA,adjB){metrics.innerHTML=[['FIFA排名',A.rank,B.rank],['基础总身价',`€${Math.round(A.value)}m`,`€${Math.round(B.value)}m`],['世界杯经验',A.exp+'/100',B.exp+'/100'],['近期状态',`${A.form}/100 → ${AA.form.toFixed(1)}`,`${B.form}/100 → ${BB.form.toFixed(1)}`],['球员状态',`${A.players}/100 → ${AA.players.toFixed(1)}`,`${B.players}/100 → ${BB.players.toFixed(1)}`],['实时修正',adjA.notes.length?adjA.notes.join('；'):'暂无',adjB.notes.length?adjB.notes.join('；'):'暂无']].map(r=>`<div class="metric"><div class="label">${r[0]}</div><div class="a">${r[1]}</div><div class="middle">VS</div><div class="b">${r[2]}</div></div>`).join('');}
+    function renderPlayers(A,B){ const la=liveState.lineups.home, lb=liveState.lineups.away; const starsA=lineupStars(la)||A.stars, starsB=lineupStars(lb)||B.stars; players.innerHTML=`<div class="player"><div class="avatar">${A.flag}</div><div><b>${A.zh}关键球员：</b>${starsA}<ul class="bullets"><li>${A.tactic}</li><li>若核心球员缺阵或未进首发，应下调进攻效率和首球概率。</li></ul></div></div><hr style="border-color:rgba(255,255,255,.08)"><div class="player"><div class="avatar">${B.flag}</div><div><b>${B.zh}关键球员：</b>${starsB}<ul class="bullets"><li>${B.tactic}</li><li>若采用低位防守，平局与小比分概率会提高。</li></ul></div></div>`;}
+    function lineupStars(lineup){ if(!lineup || !lineup.startXI) return ''; return lineup.startXI.slice(0,3).map(x=>x.player?.name).filter(Boolean).join(' / '); }
+    function renderScript(A,B,la,lb,pa,pb,pd){script.innerHTML=`<div class="phase"><b>上半场：</b>${A.zh}预计会尝试建立控球或边路压迫，${B.zh}更多寻找反击和定位球机会。</div><div class="phase"><b>下半场：</b>若比分胶着，体能、替补深度、伤停和定位球会放大差距。预期进球：${A.zh} ${la.toFixed(2)}，${B.zh} ${lb.toFixed(2)}。</div><div class="phase"><b>不确定因素：</b>官方首发、临场伤停、红牌、天气和球场条件会显著改变模型结果。当前胜平负分布为 ${Math.round(pa*100)}% / ${Math.round(pd*100)}% / ${Math.round(pb*100)}%。</div>`;}
+    function renderLivePanels(A,B){
+      lineupPanel.innerHTML=`<div class="lineupGrid">${renderLineupBox(A,'home')}${renderLineupBox(B,'away')}</div>`;
+      injuryPanel.innerHTML=`<div class="lineupGrid">${renderInjuryBox(A,'home')}${renderInjuryBox(B,'away')}</div><div class="small" style="margin-top:10px">实时数据状态：${liveState.loaded?'<span class="liveGood">已加载</span>':'<span class="liveWarn">未加载</span>'}。${liveState.message||'启用 API 后可刷新。'}</div>`;
+    }
+    function renderLineupBox(t,side){ const l=liveState.lineups[side]; if(l && l.startXI && l.startXI.length){ return `<div class="lineupTeam"><h4>${t.flag} ${t.zh}</h4><div class="tag">阵型 ${l.formation||'未知'}</div><div class="tag liveGood">官方首发/接口首发</div><ol>${l.startXI.slice(0,11).map(x=>`<li>${x.player?.name||'未知'} <span class="small">${x.player?.pos||''}</span></li>`).join('')}</ol></div>`; }
+      const names=(t.stars||'').split('/').map(x=>x.trim()).filter(Boolean); return `<div class="lineupTeam"><h4>${t.flag} ${t.zh}</h4><div class="tag liveWarn">预计首发模式</div><div class="small">API 尚未返回官方首发，当前使用内置关键球员与球队参数。</div><ol>${names.length?names.map(n=>`<li>${n}</li>`).join(''):'<li>等待实时阵容更新</li>'}</ol></div>`; }
+    function renderInjuryBox(t,side){ const arr=liveState.injuries[side]||[]; return `<div class="lineupTeam"><h4>${t.flag} ${t.zh}</h4>${arr.length?`<div class="tag liveErr">伤停 ${arr.length} 人</div><ol>${arr.slice(0,12).map(x=>`<li>${x.player?.name||x.player||'未知球员'} <span class="small">${x.player?.reason||x.reason||x.type||''}</span></li>`).join('')}</ol>`:`<div class="tag liveGood">暂无接口伤停</div><div class="small">可能确实无伤停，也可能是接口套餐或赛事覆盖暂未提供。</div>`}</div>`; }
+
+    function loadConfig(){ apiMode.value=localStorage.getItem('wc_apiMode')||'proxy'; apiKey.value=localStorage.getItem('wc_apiKey')||''; leagueId.value=localStorage.getItem('wc_leagueId')||'1'; season.value=localStorage.getItem('wc_season')||'2026'; useLive.checked=localStorage.getItem('wc_useLive')==='1'; }
+    function saveConfig(){ localStorage.setItem('wc_apiMode',apiMode.value); localStorage.setItem('wc_apiKey',apiKey.value); localStorage.setItem('wc_leagueId',leagueId.value||'1'); localStorage.setItem('wc_season',season.value||'2026'); localStorage.setItem('wc_useLive',useLive.checked?'1':'0'); }
+    async function saveAndRefreshLive(){ saveConfig(); await refreshLiveData(true); }
+    async function apiFetch(endpoint){
+      if(apiMode.value==='proxy'){
+        const r=await fetch(`/api/football?endpoint=${encodeURIComponent(endpoint)}`); if(!r.ok) throw new Error(`代理请求失败：HTTP ${r.status}`); return await r.json();
+      }
+      const key=apiKey.value.trim(); if(!key) throw new Error('浏览器直连模式需要填写 x-apisports-key');
+      const r=await fetch(`https://v3.football.api-sports.io${endpoint}`,{headers:{'x-apisports-key':key}}); if(!r.ok) throw new Error(`API 请求失败：HTTP ${r.status}`); return await r.json();
+    }
+    async function resolveApiTeam(team){
+      const queries=[team.en,team.zh,team.code].filter(Boolean); let best=null;
+      for(const q of queries){
+        const data=await apiFetch(`/teams?name=${encodeURIComponent(q)}`); const rows=data.response||[]; if(rows.length){
+          const national=rows.find(x=>x.team?.national) || rows[0]; best={id:national.team.id,name:national.team.name,country:national.team.country}; break;
+        }
+      }
+      if(!best) throw new Error(`API 中未找到球队：${team.zh}`); return best;
+    }
+    async function findFixture(apiA,apiB){
+      const data=await apiFetch(`/fixtures?league=${encodeURIComponent(leagueId.value||'1')}&season=${encodeURIComponent(season.value||'2026')}&team=${apiA.id}`);
+      const rows=data.response||[]; const match=rows.find(f=>[f.teams?.home?.id,f.teams?.away?.id].includes(apiB.id)); return match||null;
+    }
+    function sideMapFromFixture(f, apiA, apiB){ const aHome=f?.teams?.home?.id===apiA.id; return {home: aHome?'home':'away', away: aHome?'away':'home'}; }
+    async function refreshLiveData(force=false){
+      saveConfig(); if(!useLive.checked && !force){ apiStatus.innerHTML='<span class="warn">实时数据未启用。</span>'; return; }
+      const A=currentA||findTeam(teamA.value), B=currentB||findTeam(teamB.value); apiStatus.innerHTML='<span class="warn">正在连接实时数据接口……</span>'; liveState={fixture:null, apiTeams:{}, lineups:{}, injuries:{home:[],away:[]}, loaded:false, message:""}; renderLivePanels(A,B);
+      try{
+        const [apiA,apiB]=await Promise.all([resolveApiTeam(A),resolveApiTeam(B)]); liveState.apiTeams={home:apiA,away:apiB};
+        const fixture=await findFixture(apiA,apiB); liveState.fixture=fixture;
+        if(!fixture){ liveState.message='未在当前 league/season 中找到这两队的比赛；已保留基础预测。'; apiStatus.innerHTML=`<span class="warn">${liveState.message}</span>`; renderLivePanels(A,B); return; }
+        const fixtureId=fixture.fixture?.id; apiStatus.innerHTML=`<span class="good">已匹配比赛：${fixture.teams.home.name} vs ${fixture.teams.away.name}，Fixture ID ${fixtureId}。正在拉取伤停与首发……</span>`;
+        const [injA,injB,lineups] = await Promise.allSettled([
+          apiFetch(`/injuries?league=${encodeURIComponent(leagueId.value||'1')}&season=${encodeURIComponent(season.value||'2026')}&team=${apiA.id}`),
+          apiFetch(`/injuries?league=${encodeURIComponent(leagueId.value||'1')}&season=${encodeURIComponent(season.value||'2026')}&team=${apiB.id}`),
+          apiFetch(`/fixtures/lineups?fixture=${fixtureId}`)
+        ]);
+        if(injA.status==='fulfilled') liveState.injuries.home=(injA.value.response||[]).filter(x=>!x.fixture?.id || x.fixture.id===fixtureId || true);
+        if(injB.status==='fulfilled') liveState.injuries.away=(injB.value.response||[]).filter(x=>!x.fixture?.id || x.fixture.id===fixtureId || true);
+        if(lineups.status==='fulfilled'){
+          const rows=lineups.value.response||[]; const lA=rows.find(x=>x.team?.id===apiA.id), lB=rows.find(x=>x.team?.id===apiB.id); if(lA) liveState.lineups.home=lA; if(lB) liveState.lineups.away=lB;
+        }
+        liveState.loaded=true; const hasLineup=liveState.lineups.home||liveState.lineups.away; liveState.message=hasLineup?'已接入官方首发/阵容接口数据。':'已接入伤停数据；官方首发尚未返回，通常赛前 20–40 分钟才可用。';
+        apiStatus.innerHTML=`<span class="good">实时数据已刷新。</span> ${liveState.message}`; predict(false);
+      }catch(err){ liveState.message=err.message; apiStatus.innerHTML=`<span class="err">实时数据接入失败：</span>${err.message}。若使用静态网页遇到 CORS 或密钥安全问题，请部署本包中的 Vercel 后端代理，并在 Vercel 环境变量中设置 APIFOOTBALL_KEY。`; renderLivePanels(A,B); }
+    }
+
+    teamA.addEventListener('input',()=>{showSuggestions(teamA,suggestA);updateMatchStatus();});
+    teamB.addEventListener('input',()=>{showSuggestions(teamB,suggestB);updateMatchStatus();});
+    document.addEventListener('click',e=>{ if(!e.target.closest('.field')){suggestA.style.display='none';suggestB.style.display='none';} });
+    [teamA,teamB,stage,lineup].forEach(el=>el.addEventListener('change',()=>predict(false)));
+    useLive.addEventListener('change',()=>{saveConfig(); if(useLive.checked) refreshLiveData(true);});
+    loadConfig(); predict(false);
+  </script>
+</body>
+</html>
